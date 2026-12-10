@@ -1,10 +1,11 @@
 # Postgres 17 with a synthetic HCM malaria campaign already loaded (database "hcm"). Everything in it is made up.
-FROM python:3.12-slim AS gen
+# gen and load run on the build machine's platform; the final stage only copies PGDATA, so multi-arch builds need no emulation.
+FROM --platform=$BUILDPLATFORM python:3.12-slim AS gen
 ARG HOUSEHOLDS=42000
 COPY gen.py /gen.py
 RUN python3 /gen.py /data "$HOUSEHOLDS"
 
-FROM postgres:17 AS load
+FROM --platform=$BUILDPLATFORM postgres:17 AS load
 ENV PGDATA=/pgdata
 COPY --from=gen /data /data
 COPY schema.sql indexes.sql /init/

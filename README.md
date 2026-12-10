@@ -11,6 +11,8 @@ docker run -d --name hcm -p 5432:5432 ghcr.io/kdwevedi/hcm-synthetic-db:latest
 psql postgresql://hcm:hcm@localhost:5432/hcm -c "select status, count(*) from project_task group by 1 order by 2 desc"
 ```
 
+The image runs natively on `linux/amd64` and `linux/arm64` (Apple Silicon), so you don't need `--platform` or Rosetta.
+
 The database is ready as soon as the container starts. Nothing is loaded at startup.
 
 | Login | Password | Access |
@@ -66,3 +68,11 @@ docker create --name hcm-files ghcr.io/kdwevedi/hcm-synthetic-db:latest && docke
 ```sh
 docker build -t hcm-synthetic-db .
 ```
+
+For both platforms at once (needs a buildx builder with the docker-container driver):
+
+```sh
+docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --sbom=false -t <your-registry>/hcm-synthetic-db --push .
+```
+
+The data is generated and loaded on the build machine's own platform. The arm64 image only copies the finished Postgres data folder, so no emulation is needed.
